@@ -1,0 +1,15 @@
+# One assert()-based executable per core module (ADR-014).
+function(clock_test name)
+    add_executable(${name} ${name}.cc)
+    target_link_libraries(${name} PRIVATE clock_core)
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+clock_test(smoke_test)
+clock_test(schedule_test)
+clock_test(alarm_store_test)
+clock_test(tone_test)
+clock_test(file_filter_test)
+clock_test(resample_test)
+clock_test(state_io_test)
+clock_test(speak_test)
