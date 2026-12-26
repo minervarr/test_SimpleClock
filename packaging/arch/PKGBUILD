@@ -1,0 +1,44 @@
+# Maintainer: nava <nava@noreply.com>
+# simpleClock is an Android app: the Arch package ships its APK plus a one-command
+# installer for a phone connected by USB (needs "android-tools" for adb).
+#
+# Source is the local checkout (own submodules; src-vulkan-canvas-engine / src-vulkan-font-engine are the shared sibling checkouts next to it), so it works before and after
+# a push:  SIMPLECLOCK_SRC=/path/to/src-simple-clock makepkg -f
+# Building the APK needs the Android SDK/NDK (ANDROID_HOME or android/local.properties).
+pkgname=simpleclock
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Simple Android alarm clock (APK + USB installer)"
+arch=('any')
+url="https://github.com/minervarr/src-simple-clock"
+license=('AGPL3')
+depends=('android-tools' 'bash')
+makedepends=('jdk17-openjdk' 'python')
+options=('!strip')
+
+_src="${SIMPLECLOCK_SRC:-$startdir/../..}"
+
+prepare() {
+  # ae_mp3 needs the pinned mpg123/LAME tarballs (not in git): fetch them once.
+  ( cd "$_src/framework/audio_engine" && python3 initialize_files.py )
+}
+
+build() {
+  cd "$_src/android"
+  sh gradlew assembleGenericDebug --offline --no-daemon
+}
+
+package() {
+  install -Dm644 "$_src"/android/app/build/outputs/apk/generic/debug/app-generic-arm64-v8a-debug.apk \
+    "$pkgdir/usr/share/simpleclock/simpleclock.apk"
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/simpleclock-install" <<'EOS'
+#!/bin/bash
+# Installs simpleClock on the phone connected by USB (USB debugging on).
+set -e
+if ! adb devices | grep -qw device; then
+  echo "No phone found. Plug it in by USB, enable USB debugging and accept the prompt on the phone."
+  exit 1
+fi
+adb install -r /usr/share/simpleclock/simpleclock.apk && echo "simpleClock installed."
+EOS
+}
