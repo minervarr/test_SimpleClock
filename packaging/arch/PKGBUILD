@@ -2,15 +2,15 @@
 # simpleClock is an Android app: the Arch package ships its APK plus a one-command
 # installer for a phone connected by USB (needs "android-tools" for adb).
 #
-# Source is the local checkout (own submodules; src-vulkan-canvas-engine / src-vulkan-font-engine are the shared sibling checkouts next to it), so it works before and after
-# a push:  SIMPLECLOCK_SRC=/path/to/src-simple-clock makepkg -f
+# Source is the local checkout (own submodules; src_VkCanvasLbLaw / src_VulkanFontEngine are the shared sibling checkouts next to it), so it works before and after
+# a push:  SIMPLECLOCK_SRC=/path/to/src_SimpleClock makepkg -f
 # Building the APK needs the Android SDK/NDK (ANDROID_HOME or android/local.properties).
 pkgname=simpleclock
 pkgver=1.0.0
 pkgrel=1
 pkgdesc="Simple Android alarm clock (APK + USB installer)"
 arch=('any')
-url="https://github.com/minervarr/src-simple-clock"
+url="https://github.com/minervarr/src_SimpleClock"
 license=('AGPL3')
 depends=('android-tools' 'bash')
 makedepends=('jdk17-openjdk' 'python')
