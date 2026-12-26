@@ -2,34 +2,36 @@
 # simpleClock is an Android app: the Arch package ships its APK plus a one-command
 # installer for a phone connected by USB (needs "android-tools" for adb).
 #
-# Source is the local checkout (own submodules; src_VkCanvasLbLaw / src_VulkanFontEngine are the shared sibling checkouts next to it), so it works before and after
-# a push:  SIMPLECLOCK_SRC=/path/to/src_SimpleClock makepkg -f
-# Building the APK needs the Android SDK/NDK (ANDROID_HOME or android/local.properties).
+# Source is the local checkout of the Android repository src_android_SimpleClock (it contains src_SimpleClock,
+# src_AudioEngine and src_ArchiveEngine as submodules; src_VkCanvasLbLaw / src_VulkanFontEngine are the shared
+# sibling checkouts next to it), so it works before and after a push:
+#   SIMPLECLOCK_SRC=/path/to/src_android_SimpleClock makepkg -f
+# Building the APK needs the Android SDK/NDK (ANDROID_HOME or local.properties).
 pkgname=simpleclock
 pkgver=1.0.0
 pkgrel=1
 pkgdesc="Simple Android alarm clock (APK + USB installer)"
 arch=('any')
-url="https://github.com/minervarr/src_SimpleClock"
+url="https://github.com/minervarr/src_android_SimpleClock"
 license=('AGPL3')
 depends=('android-tools' 'bash')
 makedepends=('jdk17-openjdk' 'python')
 options=('!strip')
 
-_src="${SIMPLECLOCK_SRC:-$startdir/../..}"
+_src="${SIMPLECLOCK_SRC:-$startdir/../../../src_android_SimpleClock}"
 
 prepare() {
   # ae_mp3 needs the pinned mpg123/LAME tarballs (not in git): fetch them once.
-  ( cd "$_src/framework/audio_engine" && python3 initialize_files.py )
+  ( cd "$_src" && AE_SRC_DIR="$_src/src_AudioEngine" python3 "$startdir/../../../test_AudioEngine/scripts/initialize_files.py" )
 }
 
 build() {
-  cd "$_src/android"
+  cd "$_src"
   sh gradlew assembleGenericDebug --offline --no-daemon
 }
 
 package() {
-  install -Dm644 "$_src"/android/app/build/outputs/apk/generic/debug/app-generic-arm64-v8a-debug.apk \
+  install -Dm644 "$_src"/app/build/outputs/apk/generic/debug/app-generic-arm64-v8a-debug.apk \
     "$pkgdir/usr/share/simpleclock/simpleclock.apk"
   install -Dm755 /dev/stdin "$pkgdir/usr/bin/simpleclock-install" <<'EOS'
 #!/bin/bash
