@@ -3,7 +3,7 @@
 # installer for a phone connected by USB (needs "android-tools" for adb).
 #
 # Source is the local checkout of the Android repository src_android_SimpleClock (it contains src_SimpleClock,
-# src_AudioEngine and src_ArchiveEngine as submodules; src_VkCanvasLbLaw / src_VulkanFontEngine are the shared
+# src_AudioEngine and src_ArchiveEngine as submodules; src_VulkanCanvas / src_VulkanFontEngine are the shared
 # sibling checkouts next to it), so it works before and after a push:
 #   SIMPLECLOCK_SRC=/path/to/src_android_SimpleClock makepkg -f
 # Building the APK needs the Android SDK/NDK (ANDROID_HOME or local.properties).
